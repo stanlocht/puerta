@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffc400">
+<title>Puerta · Spaans eerst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick, playful toll booth — short Spanish UI, no fluff
+   IDEA: a ticket barrier; you pay in words to pass
+   PICTURE: the question card itself, big word, under a saffron progress band
+   COLOUR: saffron field, near-black ink, red accent for misses, green only for "correct"
+   TYPE: Archivo 800 for prompts, Inter for the rest. LAYOUT: one column, thumb-reachable */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f4f1ea);--soft:light-dark(#6b6b6b,#a8a59e);--line:light-dark(#e6e3dc,#2a2a2a);--card:light-dark(#fff,#1b1b1b);--sun:#ffc400;--red:#d7263d;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sun);color:#141414;padding:calc(env(safe-area-inset-top) + 18px) 0 18px}
+.top .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.brand{font:800 22px/1 Archivo,sans-serif;letter-spacing:-.01em}
+.meta{font-size:14px;font-weight:600}
+.bar{display:flex;gap:6px;margin-top:14px}
+.bar i{flex:1;height:10px;border-radius:6px;background:rgba(0,0,0,.14);transition:background .25s}
+.bar i.on{background:#141414}
+.why{margin:10px 0 0;font-size:14px}
+</style>
+<header class="top"><div class="wrap">
+  <div class="row"><span class="brand">Puerta</span><span class="meta" id="meta">0 / 5</span></div>
+  <div class="bar" id="bar"></div>
+  <p class="why" id="why">Spaans eerst, dan scrollen.</p>
+</div></header>
+
+<style>
+main{padding:22px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px 20px}
+.kind{font-size:13px;color:var(--soft);font-weight:600;margin:0 0 6px}
+.q{font:800 clamp(30px,9vw,44px)/1.08 Archivo,sans-serif;letter-spacing:-.015em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.hint{color:var(--soft);margin:8px 0 0;font-size:15px}
+.opts{display:grid;gap:10px;margin-top:20px}
+.opt{min-height:54px;text-align:left;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font-size:17px;cursor:pointer}
+.opt:focus-visible,.btn:focus-visible,.acc button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+form{margin-top:20px}
+input[type=text]{width:100%;font-size:20px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:transparent}
+.acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acc button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:18px;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;font-size:17px;cursor:pointer;text-decoration:none}
+.btn.sun{background:var(--sun);color:#141414}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.fb{margin-top:16px;padding:12px 14px;border-radius:12px;font-size:15px;display:none}
+.fb.show{display:block}
+.fb.good{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.fb.almost{background:color-mix(in srgb,var(--sun) 25%,transparent)}
+.fb.bad{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.fb b{font-weight:600}
+.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}
+</style>
+<main class="wrap">
+  <section class="card" id="card" aria-live="polite"></section>
+
+<style>
+.done{text-align:center;padding:8px 0}
+.done h2{font:800 40px/1.05 Archivo,sans-serif;margin:6px 0 8px}
+.done p{color:var(--soft);margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:26px 0 0}
+.stat{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font:800 26px/1.1 Archivo,sans-serif}
+.stat span{font-size:13px;color:var(--soft)}
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.set{display:grid;gap:12px;margin-top:8px}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.set select{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.small{font-size:13px;color:var(--soft)}
+</style>
+  <div class="stats" id="stats"></div>
+  <details>
+    <summary>Instellingen</summary>
+    <div class="set">
+      <label>Goede antwoorden nodig <select id="sGoal"><option>3</option><option>5</option><option>8</option><option>10</option></select></label>
+      <label>Soort vragen <select id="sMix"><option value="mix">Alles door elkaar</option><option value="vocab">Alleen woorden</option><option value="phr">Alleen uitdrukkingen</option><option value="conj">Alleen vervoegen</option></select></label>
+      <button class="btn ghost" id="reset" type="button">Voortgang wissen</button>
+      <p class="small" id="resetNote">Voortgang staat alleen op dit toestel.</p>
+    </div>
+  </details>
+</main>
+
+<script>
+{
+// ---------- DATA (B1–B2) ----------
+const VOCAB = `aprovechar|to make the most of
+el ahorro|savings
+la herramienta|tool
+el desarrollo|development
+la huelga|strike (work)
+el sueldo|salary
+el alquiler|rent
+la hipoteca|mortgage
+el plazo|deadline / term
+la queja|complaint
+la beca|scholarship
+el fracaso|failure
+el ascenso|promotion
+despedir|to fire / to say goodbye
+contratar|to hire
+el impuesto|tax
+la deuda|debt
+el presupuesto|budget
+el riesgo|risk
+la ventaja|advantage
+el inconveniente|drawback
+el reto|challenge
+lograr|to achieve
+alcanzar|to reach
+cumplir|to fulfil / to turn (an age)
+fomentar|to encourage / to promote
+evitar|to avoid
+agradecer|to be grateful for
+mejorar|to improve
+empeorar|to get worse
+aumentar|to increase
+disminuir|to decrease
+averiguar|to find out
+rechazar|to reject
+suponer|to suppose / to involve
+destacar|to stand out
+merecer|to deserve
+soportar|to put up with
+madrugar|to get up early
+trasnochar|to stay up late
+tardar|to take (time)
+acostumbrarse|to get used to
+darse cuenta|to realise
+enterarse|to find out (news)
+arrepentirse|to regret
+atreverse|to dare
+comprometerse|to commit
+sonreír|to smile
+el paisaje|landscape
+el bosque|forest
+la orilla|shore / riverbank
+el atardecer|sunset
+el amanecer|dawn
+la sequía|drought
+el incendio|fire (blaze)
+la basura|rubbish
+el medio ambiente|environment
+la vivienda|housing
+el barrio|neighbourhood
+el ayuntamiento|town hall
+la acera|pavement
+el atasco|traffic jam
+la parada|stop (bus, tram)
+el maletero|car boot / trunk
+el volante|steering wheel
+el neumático|tyre
+la gasolinera|petrol station
+el retraso|delay
+la herida|wound
+el resfriado|cold (illness)
+la receta|recipe / prescription
+el sabor|taste / flavour
+el olor|smell
+la sartén|frying pan
+el horno|oven
+hervir|to boil
+el ruido|noise
+la letra|lyrics / handwriting
+el escenario|stage
+la entrada|ticket (event) / entrance
+el comportamiento|behaviour
+la confianza|trust / confidence
+la vergüenza|embarrassment / shame
+el orgullo|pride
+la envidia|envy
+el agobio|overwhelm / stress
+la soledad|loneliness
+el consejo|advice
+la culpa|fault / guilt
+el ambiente|atmosphere
+el compromiso|commitment
+el cariño|affection
+la contraseña|password
+el enlace|link
+descargar|to download
+la pantalla|screen
+el teclado|keyboard
+borrar|to delete
+guardar|to save / to keep
+agotado|exhausted
+orgulloso|proud
+celoso|jealous
+terco|stubborn
+tacaño|stingy
+grosero|rude
+despistado|absent-minded
+valiente|brave
+perezoso|lazy
+dispuesto|willing
+sencillo|simple
+estrecho|narrow
+ancho|wide
+peligroso|dangerous
+gratuito|free (of charge)
+asequible|affordable
+imprescindible|essential
+alucinante|amazing
+sorprendente|surprising
+sin embargo|however
+a pesar de|despite
+por lo tanto|therefore
+en cambio|on the other hand
+de hecho|in fact
+a menudo|often
+a lo mejor|maybe
+en cuanto|as soon as
+sino|but rather
+sensible|sensitive (false friend)
+embarazada|pregnant (false friend)
+la librería|bookshop (false friend)
+actual|current (false friend)
+realizar|to carry out
+asistir|to attend
+molestar|to bother
+la carpeta|folder`;
+
+const PHRASES = `echar de menos|to miss (someone)
+tener ganas de|to feel like / to look forward to
+dar igual|to not matter
+estar harto de|to be fed up with
+ponerse de acuerdo|to come to an agreement
+llevarse bien con|to get along with
+hacer falta|to be needed
+tomar el pelo|to pull someone's leg
+meter la pata|to put your foot in it
+costar un ojo de la cara|to cost an arm and a leg
+estar en las nubes|to have your head in the clouds
+no tener pelos en la lengua|to be very outspoken
+ser pan comido|to be a piece of cake
+dar la lata|to pester / to be a pain
+echar una mano|to lend a hand
+tener en cuenta|to take into account
+darse prisa|to hurry up
+valer la pena|to be worth it
+al fin y al cabo|after all
+de vez en cuando|from time to time
+por si acaso|just in case
+a la larga|in the long run
+ir al grano|to get to the point
+quedarse en blanco|to go blank
+estar hecho polvo|to be worn out
+ponerse las pilas|to get your act together
+hacer caso|to pay attention / to listen to
+echar la culpa|to blame
+salir adelante|to pull through
+caer bien|to like (someone)
+cambiar de opinión|to change your mind
+dar una vuelta|to go for a stroll
+¡qué va!|no way! / not at all
+ojalá|hopefully / I wish
+estar de buen humor|to be in a good mood
+tener razón|to be right
+pasarlo bien|to have a good time
+dar vergüenza|to be embarrassing
+a la vez|at the same time
+cuanto antes|as soon as possible`;
+
+// verb|person|tense|answer(s, / separated)
+const CONJ = `tener|yo|pretérito|tuve
+tener|ellos|pretérito|tuvieron
+hacer|él|pretérito|hizo
+decir|nosotros|pretérito|dijimos
+decir|ellos|pretérito|dijeron
+poner|tú|pretérito|pusiste
+poder|yo|pretérito|pude
+querer|él|pretérito|quiso
+saber|nosotros|pretérito|supimos
+venir|ellos|pretérito|vinieron
+traer|yo|pretérito|traje
+conducir|él|pretérito|condujo
+ir|tú|pretérito|fuiste
+estar|nosotros|pretérito|estuvimos
+dormir|él|pretérito|durmió
+pedir|ellos|pretérito|pidieron
+leer|él|pretérito|leyó
+ir|yo|imperfecto|iba
+ser|nosotros|imperfecto|éramos
+ver|tú|imperfecto|veías
+tener|yo|futuro|tendré
+salir|nosotros|futuro|saldremos
+decir|él|futuro|dirá
+hacer|ellos|futuro|harán
+poder|tú|futuro|podrás
+poner|yo|condicional|pondría
+querer|nosotros|condicional|querríamos
+saber|ellos|condicional|sabrían
+venir|tú|condicional|vendrías
+tener|yo|subjuntivo presente|tenga
+hacer|tú|subjuntivo presente|hagas
+ir|nosotros|subjuntivo presente|vayamos
+ser|ellos|subjuntivo presente|sean
+saber|él|subjuntivo presente|sepa
+haber|él|subjuntivo presente|haya
+poder|yo|subjuntivo presente|pueda
+volver|tú|subjuntivo presente|vuelvas
+pedir|nosotros|subjuntivo presente|pidamos
+dar|él|subjuntivo presente|dé
+estar|ellos|subjuntivo presente|estén
+conocer|yo|subjuntivo presente|conozca
+tener|yo|subjuntivo imperfecto|tuviera/tuviese
+ser|nosotros|subjuntivo imperfecto|fuéramos/fuésemos
+poder|él|subjuntivo imperfecto|pudiera/pudiese
+hacer|ellos|subjuntivo imperfecto|hicieran/hiciesen
+decir|tú|subjuntivo imperfecto|dijeras/dijeses
+haber|yo|subjuntivo imperfecto|hubiera/hubiese
+decir|tú|imperativo|di
+hacer|tú|imperativo|haz
+poner|tú|imperativo|pon
+salir|tú|imperativo|sal
+ir|tú|imperativo negativo|no vayas
+hacer|tú|imperativo negativo|no hagas
+romper|—|participio|roto
+escribir|—|participio|escrito
+volver|—|participio|vuelto
+abrir|—|participio|abierto
+morir|—|participio|muerto
+descubrir|—|participio|descubierto
+dormir|—|gerundio|durmiendo
+leer|—|gerundio|leyendo
+pedir|—|gerundio|pidiendo`;
+
+const parse=(s,t)=>s.trim().split('\n').map(l=>l.split('|'));
+const items=[
+  ...parse(VOCAB).map(([es,en])=>({id:'v:'+es,t:'vocab',es,en})),
+  ...parse(PHRASES).map(([es,en])=>({id:'p:'+es,t:'phr',es,en})),
+  ...parse(CONJ).map(([v,p,tn,a])=>({id:'c:'+v+p+tn,t:'conj',v,p,tn,a:a.split('/')}))
+];
+
+// ---------- STATE ----------
+const store={get(k,d){try{const v=localStorage.getItem('puerta.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('puerta.'+k,JSON.stringify(v))}catch(e){}}};
+let boxes=store.get('boxes',{});        // id -> 0..5
+let settings=store.get('settings',{goal:5,mix:'mix'});
+const qs=new URLSearchParams(location.search);
+const APP=(qs.get('app')||'').toLowerCase();
+if(qs.get('n'))settings.goal=+qs.get('n')||settings.goal;
+const APPNAME={youtube:'YouTube',instagram:'Instagram'}[APP]||(APP?APP[0].toUpperCase()+APP.slice(1):'');
+let score=0,recent=[],cur=null,locked=false,session={right:0,wrong:0};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/[¿?¡!.,;:]/g,'').replace(/\s+/g,' ').trim();
+const plain=s=>norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
+const noArt=s=>s.replace(/^(el|la|los|las|un|una) /,'');
+
+// ---------- PICK (Leitner-weighted) ----------
+const W=[10,6,4,2,1,.5];
+function pick(){
+  const pool=items.filter(i=>(settings.mix==='mix'||i.t===settings.mix)&&!recent.includes(i.id));
+  let tot=0;const w=pool.map(i=>{const x=W[boxes[i.id]??0];tot+=x;return x});
+  let r=Math.random()*tot;for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0)return pool[k]}
+  return pool[0];
+}
+
+// ---------- RENDER ----------
+function header(){
+  $('meta').textContent=`${Math.min(score,settings.goal)} / ${settings.goal}`;
+  $('bar').innerHTML=Array.from({length:settings.goal},(_,i)=>`<i class="${i<score?'on':''}"></i>`).join('');
+  $('why').textContent=APPNAME?`${settings.goal} goed en ${APPNAME} gaat open.`:'Spaans eerst, dan scrollen.';
+  const learned=items.filter(i=>(boxes[i.id]??0)>=3).length;
+  $('stats').innerHTML=[[learned,'onder de knie'],[items.filter(i=>boxes[i.id]!=null).length,'gezien'],[items.length,'totaal']]
+    .map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+}
+
+function ask(){
+  locked=false;
+  const it=pick();recent=[it.id,...recent].slice(0,8);
+  let q;
+  if(it.t==='conj'){
+    q={it,mode:'type',kind:'Vervoeg',prompt:it.v,hint:`${it.p==='—'?'':it.p+' · '}${it.tn}`,answers:it.a};
+  }else{
+    const dir=it.t==='phr'?(Math.random()<.75?'es':'en'):(Math.random()<.55?'es':'en');
+    const typed=it.t==='vocab'&&dir==='en'&&Math.random()<.7;
+    if(typed){
+      q={it,mode:'type',kind:'Typ in het Spaans',prompt:it.en,hint:'',answers:[it.es]};
+    }else{
+      const same=shuffle(items.filter(x=>x.t===it.t&&x.id!==it.id)).slice(0,3);
+      const field=dir==='es'?'en':'es';
+      q={it,mode:'mc',kind:dir==='es'?'Wat betekent':'Hoe zeg je',prompt:dir==='es'?it.es:it.en,hint:'',
+         opts:shuffle([it,...same]).map(x=>({txt:x[field],ok:x.id===it.id}))};
+    }
+  }
+  cur=q;draw();
+}
+
+function draw(){
+  const q=cur,c=$('card');
+  let body=`<p class="kind">${esc(q.kind)}</p><h1 class="q">${esc(q.prompt)}</h1>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}`;
+  if(q.mode==='mc'){
+    body+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}" type="button">${esc(o.txt)}</button>`).join('')}</div>`;
+  }else{
+    body+=`<form id="f" autocomplete="off"><input id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="es" placeholder="tu respuesta" aria-label="Antwoord">
+      <div class="acc">${['á','é','í','ó','ú','ñ','ü'].map(a=>`<button type="button" data-a="${a}">${a}</button>`).join('')}</div>
+      <button class="btn" type="submit">Comprobar</button></form>`;
+  }
+  body+=`<div class="fb" id="fb"></div><button class="btn sun" id="next" type="button" hidden>Siguiente</button>`;
+  c.innerHTML=body;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
+  if(q.mode==='type')setTimeout(()=>$('ans')?.focus(),50);
+  header();
+}
+
+function grade(ok,note){
+  if(locked)return;locked=true;
+  const id=cur.it.id,b=boxes[id]??0;
+  boxes[id]=ok?Math.min(b+1,5):0;store.set('boxes',boxes);
+  ok?(score++,session.right++):session.wrong++;
+  const fb=$('fb');fb.className='fb show '+(ok?(note?'almost':'good'):'bad');
+  const right=cur.it.t==='conj'?cur.answers[0]:(cur.mode==='mc'?cur.opts.find(o=>o.ok).txt:cur.answers[0]);
+  const gloss=cur.it.t==='conj'?'':` — <span>${esc(cur.it.es)} = ${esc(cur.it.en)}</span>`;
+  fb.innerHTML=ok?(note?`<b>Bijna goed, let op het accent:</b> ${esc(right)}`:`<b>¡Correcto!</b>${gloss}`)
+                 :`<b>Nee:</b> ${esc(right)}${gloss}`;
+  header();
+  if(score>=settings.goal){setTimeout(finish,ok?700:1400);return}
+  const n=$('next');n.hidden=false;n.focus();
+}
+
+function checkTyped(v){
+  const a=norm(v);if(!a)return;
+  const ans=cur.answers;
+  const strict=ans.some(x=>norm(x)===a||noArt(norm(x))===noArt(a));
+  const loose=ans.some(x=>plain(x)===plain(a)||noArt(plain(x))===noArt(plain(a)));
+  $('ans').readOnly=true;
+  grade(strict||loose,!strict&&loose);
+}
+
+function finish(){
+  store.set('lastPass',Date.now());
+  const url=`shortcuts://run-shortcut?name=Desbloquear&input=text&text=${encodeURIComponent(APP||'none')}`;
+  $('card').innerHTML=`<div class="done"><p class="kind">${session.right} goed · ${session.wrong} fout</p>
+    <h2>¡Pasa!</h2><p>${APPNAME?`${APPNAME} is 15 minuten open.`:'Je hebt je woorden gedaan.'}</p>
+    ${APPNAME?`<a class="btn sun" href="${url}">Abrir ${esc(APPNAME)}</a>`:''}
+    <button class="btn ghost" id="more" type="button">Nog een ronde</button></div>`;
+  $('more').onclick=()=>{score=0;session={right:0,wrong:0};ask()};
+  header();
+}
+
+// ---------- EVENTS ----------
+$('card').addEventListener('click',e=>{
+  const o=e.target.closest('.opt');
+  if(o&&!locked){const i=+o.dataset.i,ok=cur.opts[i].ok;
+    o.classList.add(ok?'good':'bad');
+    if(!ok)document.querySelectorAll('.opt').forEach((b,k)=>{if(cur.opts[k].ok)b.classList.add('good')});
+    grade(ok);return}
+  const a=e.target.closest('[data-a]');
+  if(a){const inp=$('ans');if(inp.readOnly)return;const s=inp.selectionStart??inp.value.length;
+    inp.value=inp.value.slice(0,s)+a.dataset.a+inp.value.slice(inp.selectionEnd??s);inp.focus();inp.setSelectionRange(s+1,s+1);return}
+  if(e.target.id==='next')ask();
+});
+$('card').addEventListener('submit',e=>{e.preventDefault();if(!locked)checkTyped($('ans').value);else ask()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&locked&&!$('next')?.hidden&&document.activeElement?.id!=='next'){e.preventDefault();ask()}});
+
+$('sGoal').value=String(settings.goal);$('sMix').value=settings.mix;
+$('sGoal').onchange=e=>{settings.goal=+e.target.value;store.set('settings',settings);header()};
+$('sMix').onchange=e=>{settings.mix=e.target.value;store.set('settings',settings);recent=[];ask()};
+let armed=false;
+$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Zeker weten? Tik nogmaals';return}
+  boxes={};store.set('boxes',boxes);armed=false;$('reset').textContent='Voortgang wissen';$('resetNote').textContent='Gewist.';header()};
+
+ask();
+}
+</script>
+</body>
+</html>

@@ -1,103 +1,63 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#ffc400">
-<title>Puerta · Spaans eerst</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#fafaf7">
+<title>Puerta</title>
 <style>
-/* VOICE: quick, playful toll booth — short Spanish UI, no fluff
-   IDEA: a ticket barrier; you pay in words to pass
-   PICTURE: the question card itself, big word, under a saffron progress band
-   COLOUR: saffron field, near-black ink, red accent for misses, green only for "correct"
-   TYPE: Archivo 800 for prompts, Inter for the rest. LAYOUT: one column, thumb-reachable */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f4f1ea);--soft:light-dark(#6b6b6b,#a8a59e);--line:light-dark(#e6e3dc,#2a2a2a);--card:light-dark(#fff,#1b1b1b);--sun:#ffc400;--red:#d7263d;--ok:#1f9d55}
+:root{color-scheme:light dark;--bg:light-dark(#fafaf7,#161616);--ink:light-dark(#1c1c1c,#ececec);--soft:light-dark(#77756f,#8f8d88);--line:light-dark(#e4e2dc,#2c2c2c);--fill:light-dark(#efede7,#222);--ok:light-dark(#2e7d4f,#5fbf86);--bad:light-dark(#b3402e,#e0715f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button,input{font:inherit;color:inherit}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
-.wrap{max-width:560px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px 40px}
+.top{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
+.kind{font-size:14px;color:var(--soft);margin:44px 0 6px}
+.q{font-size:clamp(30px,8.5vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}
+.hint{color:var(--soft);margin:6px 0 0}
+.opts{margin-top:28px;border-top:1px solid var(--line)}
+.opt{display:block;width:100%;min-height:56px;text-align:left;padding:14px 2px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}
+.opt.good{color:var(--ok);font-weight:600}.opt.good::after{content:" ✓"}
+.opt.bad{color:var(--bad);text-decoration:line-through}
+form{margin-top:28px}
+input[type=text]{width:100%;font-size:20px;padding:12px 0;border:0;border-bottom:2px solid var(--ink);background:none;border-radius:0}
+input[type=text]:focus{outline:none;border-color:var(--soft)}
+.acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.acc button{width:44px;height:44px;border:0;border-radius:8px;background:var(--fill);cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--fill);color:var(--ink)}
+.opt:focus-visible,.btn:focus-visible,.acc button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--soft);outline-offset:2px}
+.fb{margin-top:18px;display:none}.fb.show{display:block}
+.fb.good b{color:var(--ok)}.fb.almost b{color:var(--ok)}.fb.bad b{color:var(--bad)}
+.done{margin-top:44px}.done h2{font-size:34px;margin:0 0 4px}.done p{color:var(--soft);margin:0}
+.foot{margin-top:56px;font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.set{display:grid;gap:12px;margin:6px 0 0;color:var(--ink);font-size:16px}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.set select{font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-
-<style>
-.top{background:var(--sun);color:#141414;padding:calc(env(safe-area-inset-top) + 18px) 0 18px}
-.top .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.brand{font:800 22px/1 Archivo,sans-serif;letter-spacing:-.01em}
-.meta{font-size:14px;font-weight:600}
-.bar{display:flex;gap:6px;margin-top:14px}
-.bar i{flex:1;height:10px;border-radius:6px;background:rgba(0,0,0,.14);transition:background .25s}
-.bar i.on{background:#141414}
-.why{margin:10px 0 0;font-size:14px}
-</style>
-<header class="top"><div class="wrap">
-  <div class="row"><span class="brand">Puerta</span><span class="meta" id="meta">0 / 5</span></div>
-  <div class="bar" id="bar"></div>
-  <p class="why" id="why">Spaans eerst, dan scrollen.</p>
-</div></header>
-
-<style>
-main{padding:22px 0 40px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px 20px}
-.kind{font-size:13px;color:var(--soft);font-weight:600;margin:0 0 6px}
-.q{font:800 clamp(30px,9vw,44px)/1.08 Archivo,sans-serif;letter-spacing:-.015em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
-.hint{color:var(--soft);margin:8px 0 0;font-size:15px}
-.opts{display:grid;gap:10px;margin-top:20px}
-.opt{min-height:54px;text-align:left;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font-size:17px;cursor:pointer}
-.opt:focus-visible,.btn:focus-visible,.acc button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
-.opt.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
-form{margin-top:20px}
-input[type=text]{width:100%;font-size:20px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:transparent}
-.acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.acc button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:18px;cursor:pointer}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;font-size:17px;cursor:pointer;text-decoration:none}
-.btn.sun{background:var(--sun);color:#141414}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.fb{margin-top:16px;padding:12px 14px;border-radius:12px;font-size:15px;display:none}
-.fb.show{display:block}
-.fb.good{background:color-mix(in srgb,var(--ok) 14%,transparent)}
-.fb.almost{background:color-mix(in srgb,var(--sun) 25%,transparent)}
-.fb.bad{background:color-mix(in srgb,var(--red) 12%,transparent)}
-.fb b{font-weight:600}
-.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}
-</style>
-<main class="wrap">
-  <section class="card" id="card" aria-live="polite"></section>
-
-<style>
-.done{text-align:center;padding:8px 0}
-.done h2{font:800 40px/1.05 Archivo,sans-serif;margin:6px 0 8px}
-.done p{color:var(--soft);margin:0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:26px 0 0}
-.stat{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
-.stat b{display:block;font:800 26px/1.1 Archivo,sans-serif}
-.stat span{font-size:13px;color:var(--soft)}
-details{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
-summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-.set{display:grid;gap:12px;margin-top:8px}
-.set label{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.set select{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.small{font-size:13px;color:var(--soft)}
-</style>
-  <div class="stats" id="stats"></div>
-  <details>
-    <summary>Instellingen</summary>
-    <div class="set">
-      <label>Goede antwoorden nodig <select id="sGoal"><option>3</option><option>5</option><option>8</option><option>10</option></select></label>
-      <label>Soort vragen <select id="sMix"><option value="mix">Alles door elkaar</option><option value="vocab">Alleen woorden</option><option value="phr">Alleen uitdrukkingen</option><option value="conj">Alleen vervoegen</option></select></label>
-      <button class="btn ghost" id="reset" type="button">Voortgang wissen</button>
-      <p class="small" id="resetNote">Voortgang staat alleen op dit toestel.</p>
-    </div>
-  </details>
-</main>
-
+<div class="wrap">
+  <div class="top"><div class="bar"><i id="bar"></i></div><span id="meta">0/5</span></div>
+  <section id="card" aria-live="polite"></section>
+  <div class="foot">
+    <div id="stats"></div>
+    <details>
+      <summary>Settings</summary>
+      <div class="set">
+        <label>Correct answers to unlock <select id="sGoal"><option>3</option><option>5</option><option>8</option><option>10</option></select></label>
+        <label>Questions <select id="sMix"><option value="mix">Mixed</option><option value="vocab">Words</option><option value="phr">Phrases</option><option value="conj">Conjugation</option></select></label>
+        <button class="btn ghost" id="reset" type="button">Reset progress</button>
+      </div>
+    </details>
+  </div>
+</div>
 <script>
 {
 // ---------- DATA (B1–B2) ----------
@@ -377,12 +337,10 @@ function pick(){
 
 // ---------- RENDER ----------
 function header(){
-  $('meta').textContent=`${Math.min(score,settings.goal)} / ${settings.goal}`;
-  $('bar').innerHTML=Array.from({length:settings.goal},(_,i)=>`<i class="${i<score?'on':''}"></i>`).join('');
-  $('why').textContent=APPNAME?`${settings.goal} goed en ${APPNAME} gaat open.`:'Spaans eerst, dan scrollen.';
+  $('meta').textContent=`${Math.min(score,settings.goal)}/${settings.goal}`;
+  $('bar').style.width=Math.min(100,score/settings.goal*100)+'%';
   const learned=items.filter(i=>(boxes[i.id]??0)>=3).length;
-  $('stats').innerHTML=[[learned,'onder de knie'],[items.filter(i=>boxes[i.id]!=null).length,'gezien'],[items.length,'totaal']]
-    .map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('stats').textContent=`${learned} of ${items.length} learned`;
 }
 
 function ask(){
@@ -390,16 +348,16 @@ function ask(){
   const it=pick();recent=[it.id,...recent].slice(0,8);
   let q;
   if(it.t==='conj'){
-    q={it,mode:'type',kind:'Vervoeg',prompt:it.v,hint:`${it.p==='—'?'':it.p+' · '}${it.tn}`,answers:it.a};
+    q={it,mode:'type',kind:'Conjugate',prompt:it.v,hint:`${it.p==='—'?'':it.p+' · '}${it.tn}`,answers:it.a};
   }else{
     const dir=it.t==='phr'?(Math.random()<.75?'es':'en'):(Math.random()<.55?'es':'en');
     const typed=it.t==='vocab'&&dir==='en'&&Math.random()<.7;
     if(typed){
-      q={it,mode:'type',kind:'Typ in het Spaans',prompt:it.en,hint:'',answers:[it.es]};
+      q={it,mode:'type',kind:'In Spanish',prompt:it.en,hint:'',answers:[it.es]};
     }else{
       const same=shuffle(items.filter(x=>x.t===it.t&&x.id!==it.id)).slice(0,3);
       const field=dir==='es'?'en':'es';
-      q={it,mode:'mc',kind:dir==='es'?'Wat betekent':'Hoe zeg je',prompt:dir==='es'?it.es:it.en,hint:'',
+      q={it,mode:'mc',kind:dir==='es'?'Meaning':'In Spanish',prompt:dir==='es'?it.es:it.en,hint:'',
          opts:shuffle([it,...same]).map(x=>({txt:x[field],ok:x.id===it.id}))};
     }
   }
@@ -412,12 +370,12 @@ function draw(){
   if(q.mode==='mc'){
     body+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}" type="button">${esc(o.txt)}</button>`).join('')}</div>`;
   }else{
-    body+=`<form id="f" autocomplete="off"><input id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="es" placeholder="tu respuesta" aria-label="Antwoord">
+    body+=`<form id="f" autocomplete="off"><input id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="es" placeholder="Answer" aria-label="Answer">
       <div class="acc">${['á','é','í','ó','ú','ñ','ü'].map(a=>`<button type="button" data-a="${a}">${a}</button>`).join('')}</div>
-      <button class="btn" type="submit">Comprobar</button></form>`;
+      <button class="btn" type="submit">Check</button></form>`;
   }
-  body+=`<div class="fb" id="fb"></div><button class="btn sun" id="next" type="button" hidden>Siguiente</button>`;
-  c.innerHTML=body;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
+  body+=`<div class="fb" id="fb"></div><button class="btn" id="next" type="button" hidden>Next</button>`;
+  c.innerHTML=body;
   if(q.mode==='type')setTimeout(()=>$('ans')?.focus(),50);
   header();
 }
@@ -429,9 +387,8 @@ function grade(ok,note){
   ok?(score++,session.right++):session.wrong++;
   const fb=$('fb');fb.className='fb show '+(ok?(note?'almost':'good'):'bad');
   const right=cur.it.t==='conj'?cur.answers[0]:(cur.mode==='mc'?cur.opts.find(o=>o.ok).txt:cur.answers[0]);
-  const gloss=cur.it.t==='conj'?'':` — <span>${esc(cur.it.es)} = ${esc(cur.it.en)}</span>`;
-  fb.innerHTML=ok?(note?`<b>Bijna goed, let op het accent:</b> ${esc(right)}`:`<b>¡Correcto!</b>${gloss}`)
-                 :`<b>Nee:</b> ${esc(right)}${gloss}`;
+  fb.innerHTML=ok?(note?`<b>Correct</b>, mind the accent: ${esc(right)}`:'<b>Correct</b>')
+                 :(cur.mode==='mc'?'<b>Wrong</b>':`<b>Wrong.</b> ${esc(right)}`);
   header();
   if(score>=settings.goal){setTimeout(finish,ok?700:1400);return}
   const n=$('next');n.hidden=false;n.focus();
@@ -449,10 +406,9 @@ function checkTyped(v){
 function finish(){
   store.set('lastPass',Date.now());
   const url=`shortcuts://run-shortcut?name=Desbloquear&input=text&text=${encodeURIComponent(APP||'none')}`;
-  $('card').innerHTML=`<div class="done"><p class="kind">${session.right} goed · ${session.wrong} fout</p>
-    <h2>¡Pasa!</h2><p>${APPNAME?`${APPNAME} is 15 minuten open.`:'Je hebt je woorden gedaan.'}</p>
-    ${APPNAME?`<a class="btn sun" href="${url}">Abrir ${esc(APPNAME)}</a>`:''}
-    <button class="btn ghost" id="more" type="button">Nog een ronde</button></div>`;
+  $('card').innerHTML=`<div class="done"><h2>Done</h2><p>${session.right} right, ${session.wrong} wrong</p>
+    ${APPNAME?`<a class="btn" href="${url}">Open ${esc(APPNAME)}</a>`:''}
+    <button class="btn ghost" id="more" type="button">Another round</button></div>`;
   $('more').onclick=()=>{score=0;session={right:0,wrong:0};ask()};
   header();
 }
@@ -476,8 +432,8 @@ $('sGoal').value=String(settings.goal);$('sMix').value=settings.mix;
 $('sGoal').onchange=e=>{settings.goal=+e.target.value;store.set('settings',settings);header()};
 $('sMix').onchange=e=>{settings.mix=e.target.value;store.set('settings',settings);recent=[];ask()};
 let armed=false;
-$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Zeker weten? Tik nogmaals';return}
-  boxes={};store.set('boxes',boxes);armed=false;$('reset').textContent='Voortgang wissen';$('resetNote').textContent='Gewist.';header()};
+$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to confirm';return}
+  boxes={};store.set('boxes',boxes);armed=false;$('reset').textContent='Reset progress';header()};
 
 ask();
 }
